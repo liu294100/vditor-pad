@@ -1,0 +1,9 @@
+/* Newsprint：报纸 / 纸张质感的衬线排版（浅色） */
+:root { --bg: #f3f2ee; --fg: #2b2b2b; --sb-bg: #ebe9e3; --sb-hover: #e1ded6; --sb-active: #d9d3c5; --border: #dcd8cf; --accent: #a2563b; --panel: #faf9f6; }
+.vditor-reset { font-family: "PT Serif", Georgia, "Songti SC", "Noto Serif CJK SC", "SimSun", serif; color: #2b2b2b; line-height: 1.85; }
+.vditor-reset h1, .vditor-reset h2, .vditor-reset h3 { font-family: "PT Serif", Georgia, "Songti SC", serif; font-weight: 700; letter-spacing: .02em; }
+.vditor-reset h1 { text-align: center; border-bottom: 3px double #2b2b2b; padding-bottom: .4em; }
+.vditor-reset h2 { border-bottom: 1px solid #b9b2a3; }
+.vditor-reset a { color: #a2563b; }
+.vditor-reset blockquote { border-left: 3px solid #a2563b; color: #5a5245; font-style: italic; }
+.vditor-ir, .vditor-wysiwyg, .vditor-sv, .vditor-preview { background: #f3f2ee !important; }

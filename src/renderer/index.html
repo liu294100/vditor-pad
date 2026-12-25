@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' app: data: blob:; img-src * data: blob: app:; media-src * data: blob: app:; style-src 'self' 'unsafe-inline' app: https:; font-src 'self' app: data: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' app:; connect-src 'self' app: https: http:; frame-src 'self' app: https:"
+    />
+    <title>VditorPad</title>
+    <link rel="stylesheet" href="app://local/vditor/dist/index.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link id="vp-user-theme" rel="stylesheet" />
+    <style id="vp-fold-style"></style>
+    <script src="app://local/vditor/dist/index.min.js"></script>
+    <script src="commands.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar" aria-label="侧边栏">
+        <div class="sb-tabs">
+          <button class="sb-tab" data-tab="outline" title="大纲 (Ctrl+Shift+1)">大纲</button>
+          <button class="sb-tab" data-tab="files" title="文件树 (Ctrl+Shift+2)">文件</button>
+          <button class="sb-tab" data-tab="search" title="搜索 (Ctrl+Shift+F)">搜索</button>
+        </div>
+        <section id="sb-outline" class="sb-panel">
+          <div class="sb-head">
+            <span class="ellipsis" style="flex: 1">大纲</span>
+            <span class="sb-actions">
+              <button id="btn-fold-all" title="折叠全部章节">⊟</button>
+              <button id="btn-unfold-all" title="展开全部章节">⊞</button>
+            </span>
+          </div>
+          <div id="outline" class="outline"></div>
+          <div id="outline-empty" class="sb-empty"><p>文档中没有标题</p></div>
+        </section>
+        <section id="sb-files" class="sb-panel">
+          <div class="sb-head">
+            <span id="folder-name" class="ellipsis" title="">未打开文件夹</span>
+            <span class="sb-actions">
+              <button id="btn-new-file" title="在此文件夹新建文档">＋</button>
+              <button id="btn-refresh" title="刷新">⟳</button>
+              <button id="btn-open-folder" title="打开文件夹 (Ctrl+Shift+O)">📂</button>
+            </span>
+          </div>
+          <div id="tree" class="tree"></div>
+          <div id="tree-empty" class="sb-empty">
+            <p>还没有打开文件夹</p>
+            <button id="btn-open-folder2" class="btn">打开文件夹</button>
+          </div>
+        </section>
+        <section id="sb-search" class="sb-panel">
+          <div class="search-box">
+            <input id="search-input" type="text" placeholder="在文件夹中搜索（回车）" spellcheck="false" />
+            <div class="search-opts">
+              <button id="search-case" class="find-btn" title="区分大小写">Aa</button>
+              <button id="search-regex" class="find-btn" title="正则表达式">.*</button>
+              <span id="search-summary" class="muted"></span>
+            </div>
+          </div>
+          <div id="search-results" class="tree"></div>
+        </section>
+      </aside>
+      <div id="resizer" title="拖动调整宽度"></div>
+      <main id="main">
+        <div id="tabbar" role="tablist"></div>
+        <div id="findbar" hidden>
+          <div class="find-row">
+            <input id="find-input" type="text" placeholder="查找" spellcheck="false" />
+            <span id="find-count" class="find-count">0/0</span>
+            <button id="find-case" class="find-btn" title="区分大小写">Aa</button>
+            <button id="find-prev" class="find-btn" title="上一个 (Shift+Enter)">↑</button>
+            <button id="find-next" class="find-btn" title="下一个 (Enter)">↓</button>
+            <button id="find-toggle-replace" class="find-btn" title="替换 (Ctrl+H)">⇄</button>
+            <button id="find-close" class="find-btn" title="关闭 (Esc)">✕</button>
+          </div>
+          <div class="find-row" id="replace-row" hidden>
+            <input id="replace-input" type="text" placeholder="替换为" spellcheck="false" />
+            <button id="replace-one" class="find-btn wide">替换</button>
+            <button id="replace-all" class="find-btn wide">全部替换</button>
+          </div>
+        </div>
+        <div id="editor-wrap">
+          <div id="editor"></div>
+          <div id="reader-scroll" class="layer" hidden><article id="reader" class="vditor-reset"></article></div>
+          <div id="mindmap-view" class="layer" hidden>
+            <svg id="mindmap-svg"></svg>
+            <div class="mm-tools">
+              <button id="mm-fit" class="btn" title="适应窗口">适应窗口</button>
+              <button id="mm-export" class="btn" title="导出 SVG">导出 SVG</button>
+              <button id="mm-close" class="btn" title="返回编辑 (Esc)">返回编辑</button>
+            </div>
+            <div class="mm-hint">点击节点文字跳转到对应章节 · 点击圆点折叠 / 展开 · 滚轮缩放</div>
+          </div>
+          <canvas id="minimap" hidden></canvas>
+          <div id="loading">正在加载编辑器…</div>
+        </div>
+        <footer id="statusbar">
+          <button id="sb-toggle" class="st-item" title="侧边栏 (Ctrl+Shift+\)">☰</button>
+          <span id="st-path" class="st-item ellipsis" title="">未命名</span>
+          <span class="st-spacer"></span>
+          <button id="st-ai" class="st-item" title="AI 助手 (Ctrl+Shift+J)">✦ AI</button>
+          <button id="st-mode" class="st-item" title="切换编辑模式">即时渲染</button>
+          <button id="st-words" class="st-item" title="字数统计">0 字</button>
+          <button id="st-encoding" class="st-item" title="文件编码">UTF-8</button>
+          <button id="st-eol" class="st-item" title="换行符，点击切换">LF</button>
+          <span id="st-saved" class="st-item">未保存</span>
+        </footer>
+      </main>
+    </div>
+
+    <div id="ai-panel" hidden>
+      <div class="ai-head">
+        <strong id="ai-title">✦ AI 助手</strong>
+        <span id="ai-model" class="muted ellipsis"></span>
+        <span class="st-spacer"></span>
+        <button id="ai-settings-btn" class="find-btn" title="AI 设置">⚙</button>
+        <button id="ai-close" class="find-btn" title="关闭 (Esc)">✕</button>
+      </div>
+      <div id="ai-source" class="ai-source"></div>
+      <div id="ai-actions" class="ai-actions"></div>
+      <div id="ai-chat" class="ai-chat"></div>
+      <div id="ai-output" class="ai-output vditor-reset"></div>
+      <div class="ai-input-row">
+        <textarea id="ai-input" rows="2" placeholder="输入指令，例如：改成更正式的语气（Enter 发送，Shift+Enter 换行）"></textarea>
+        <button id="ai-send" class="btn primary">发送</button>
+      </div>
+      <div class="ai-apply">
+        <button id="ai-stop" class="btn" hidden>停止</button>
+        <button id="ai-replace" class="btn primary" disabled>替换选中内容</button>
+        <button id="ai-insert" class="btn" disabled>插入到下方</button>
+        <button id="ai-copy" class="btn" disabled>复制</button>
+        <button id="ai-retry" class="btn" disabled>重试</button>
+      </div>
+    </div>
+
+    <div id="palette" class="overlay" hidden>
+      <div class="palette-box">
+        <input id="palette-input" type="text" spellcheck="false" />
+        <ul id="palette-list"></ul>
+      </div>
+    </div>
+
+    <div id="modal" class="overlay" hidden>
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3 id="modal-title"></h3>
+          <button id="modal-close" class="find-btn" title="关闭">✕</button>
+        </div>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="ctxmenu" hidden></div>
+    <div id="toast" hidden></div>
+
+    <script src="app.js"></script>
+    <script src="features.js"></script>
+    <script src="ai.js"></script>
+    <script>
+      boot().catch((err) => {
+        console.error(err);
+        document.querySelector('#loading').textContent = `启动失败：${err.message || err}`;
+      });
+    </script>
+  </body>
+</html>

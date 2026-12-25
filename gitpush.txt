@@ -1,0 +1,11 @@
+git init
+git add .
+git commit -m "VditorPad v1.0.0"
+git branch -M main
+git remote add origin https://github.com/liu294100/vditor-pad.git
+git push -u origin main
+git tag v1.0.0
+git push origin v1.0.0
+
+# 以后发版：先改 package.json 的 version 和 CHANGELOG.md（新增 “## vX.Y.Z” 小节），再
+# git commit -am "Bump version to X.Y.Z" && git push && git tag vX.Y.Z && git push origin vX.Y.Z

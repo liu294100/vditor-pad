@@ -1,0 +1,162 @@
+{
+  "name": "vditor-pad",
+  "productName": "VditorPad",
+  "version": "1.1.0",
+  "description": "以 Vditor 为核心的本地 Markdown 桌面编辑器：Typora 式菜单与多标签、SoloMD 式脑图 / 白板 / 版本历史 / 多格式导出、本地 AI，支持 13 种界面语言",
+  "main": "src/main/main.js",
+  "author": "Apollo.Liu <liu294100@hotmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/liu294100/vditor-pad",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/liu294100/vditor-pad.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "check": "node scripts/check.js",
+    "smoke": "node scripts/smoke.js",
+    "icons": "python scripts/generate_icons.py",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --x64 --publish never"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "^0.17.6",
+    "@turbodocx/html-to-docx": "^1.24.0",
+    "diff-match-patch": "^1.0.5",
+    "fflate": "^0.8.4",
+    "iconv-lite": "^0.7.3",
+    "opencc-js": "^1.4.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vditor": "^4.0.1"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.liu294100.vditorpad",
+    "productName": "VditorPad",
+    "copyright": "Copyright © 2026 Apollo.Liu",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "!**/*.map",
+      "!node_modules/vditor/src/**",
+      "!node_modules/vditor/dist/ts/**",
+      "!node_modules/vditor/dist/types/**",
+      "!node_modules/vditor/dist/**/*.d.ts",
+      "!node_modules/vditor/dist/index.js",
+      "!node_modules/vditor/dist/method.js",
+      "!node_modules/vditor/dist/js/mathjax/**",
+      "!node_modules/@excalidraw/excalidraw/dist/excalidraw-assets-dev/**",
+      "!node_modules/@excalidraw/excalidraw/dist/*.development.js",
+      "!node_modules/@excalidraw/excalidraw/dist/excalidraw-with-preact*",
+      "!node_modules/@excalidraw/excalidraw/types/**",
+      "!node_modules/react/cjs/*.development.js",
+      "!node_modules/react-dom/cjs/*.development.js",
+      "!node_modules/react-dom/umd/*.development.js",
+      "!node_modules/react-dom/umd/react-dom-server*"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "electronLanguages": [
+      "zh-CN",
+      "zh-TW",
+      "en-US"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "md",
+          "markdown",
+          "mdown",
+          "mkd",
+          "mkdn"
+        ],
+        "name": "Markdown",
+        "description": "Markdown 文档",
+        "role": "Editor",
+        "mimeType": "text/markdown"
+      },
+      {
+        "ext": [
+          "mdz",
+          "textpack"
+        ],
+        "name": "Markdown Archive",
+        "description": "Markdown 压缩文档（MDZip / TextBundle）",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-Windows-${arch}-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "VditorPad",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "language": "2052",
+      "installerLanguages": [
+        "zh_CN",
+        "en_US"
+      ],
+      "artifactName": "${productName}-Windows-x64-setup-v${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Windows-x64-portable-v${version}.${ext}"
+    },
+    "mac": {
+      "icon": "build/icon.icns",
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "identity": null,
+      "hardenedRuntime": false,
+      "artifactName": "${productName}-macOS-${arch}-v${version}.${ext}"
+    },
+    "dmg": {
+      "title": "VditorPad ${version}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Office;TextEditor",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "synopsis": "Vditor 驱动的 Markdown 编辑器",
+      "artifactName": "${productName}-Linux-${arch}-v${version}.${ext}"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+/* Night：护眼深色主题。下一行的标记让编辑器自动切换为深色模式：@vp-dark */
+:root { --bg: #1e2228; --fg: #c9d1d9; --muted: #7d8590; --sb-bg: #181b20; --sb-hover: #252a31; --sb-active: #1f3a5f; --border: #11141a; --accent: #58a6ff; --panel: #22272e; }
+.vditor-reset { color: #c9d1d9; line-height: 1.75; }
+.vditor-reset h1, .vditor-reset h2, .vditor-reset h3 { color: #e6edf3; }
+.vditor-reset h1, .vditor-reset h2 { border-bottom: 1px solid #30363d; }
+.vditor-reset a { color: #58a6ff; }
+.vditor-reset blockquote { color: #8b949e; border-left-color: #3d444d; }
+.vditor-ir, .vditor-wysiwyg, .vditor-sv, .vditor-preview, .vditor-toolbar { background: #1e2228 !important; }
